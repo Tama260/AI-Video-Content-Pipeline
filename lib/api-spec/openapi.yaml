@@ -3,20 +3,21 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: AI Video Content Pipeline API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: projects
+    description: Video content pipeline projects
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,13 +25,203 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /projects:
+    get:
+      operationId: listProjects
+      tags: [projects]
+      summary: List all projects
+      responses:
+        "200":
+          description: List of projects
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ProjectSummary"
+    post:
+      operationId: createProject
+      tags: [projects]
+      summary: Create and generate a new video content project
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProjectInput"
+      responses:
+        "202":
+          description: Project accepted for generation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectCreateResponse"
+
+  /projects/{id}:
+    get:
+      operationId: getProject
+      tags: [projects]
+      summary: Get a project with full video scripts
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Project with full video content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Project"
+        "404":
+          description: Not found
+    delete:
+      operationId: deleteProject
+      tags: [projects]
+      summary: Delete a project
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeleteResponse"
+
 components:
   schemas:
     HealthStatus:
       type: object
+      required: [status]
       properties:
         status:
           type: string
-      required:
-        - status
 
+    ProjectInput:
+      type: object
+      required: [topic, targetAudience, contentType]
+      properties:
+        topic:
+          type: string
+        targetAudience:
+          type: string
+        contentType:
+          type: string
+          enum: [tiktok, youtube, both]
+        referenceVideo:
+          type: string
+
+    ProjectCreateResponse:
+      type: object
+      required: [projectId, status]
+      properties:
+        projectId:
+          type: string
+        status:
+          type: string
+
+    DeleteResponse:
+      type: object
+      required: [success]
+      properties:
+        success:
+          type: boolean
+
+    SeoMetadata:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        hashtags:
+          type: array
+          items:
+            type: string
+
+    VideoScript:
+      type: object
+      required: [videoNumber, title, tiktokScript, youtubeScript, thumbnailConcept, productionNotes]
+      properties:
+        videoNumber:
+          type: integer
+        title:
+          type: string
+        tiktokScript:
+          type: string
+        youtubeScript:
+          type: string
+        visualPrompts:
+          type: array
+          items:
+            type: string
+        thumbnailConcept:
+          type: string
+        seoMetadata:
+          $ref: "#/components/schemas/SeoMetadata"
+        productionNotes:
+          type: string
+
+    ProjectSummary:
+      type: object
+      required: [_id, topic, targetAudience, contentType, status, createdAt]
+      properties:
+        _id:
+          type: string
+        topic:
+          type: string
+        targetAudience:
+          type: string
+        contentType:
+          type: string
+          enum: [tiktok, youtube, both]
+        referenceVideo:
+          type: string
+        status:
+          type: string
+          enum: [generating, completed, failed]
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+
+    Project:
+      type: object
+      required: [_id, topic, targetAudience, contentType, status, createdAt]
+      properties:
+        _id:
+          type: string
+        topic:
+          type: string
+        targetAudience:
+          type: string
+        contentType:
+          type: string
+          enum: [tiktok, youtube, both]
+        referenceVideo:
+          type: string
+        status:
+          type: string
+          enum: [generating, completed, failed]
+        errorMessage:
+          type: string
+        videos:
+          type: array
+          items:
+            $ref: "#/components/schemas/VideoScript"
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
