@@ -1,0 +1,64 @@
+Completely redesign the UI to look premium and modern. Keep all functionality 
+exactly the same, only upgrade the visual design:
+
+OVERALL:
+- Background: deep dark #0a0a0f with subtle purple radial gradient
+- Font: Inter or Plus Jakarta Sans
+- Add smooth animations and transitions throughout
+
+HEADER:
+- Large gradient title "AI Video Content Pipeline" — gradient from #a855f7 to #06b6d4
+- Subtitle: "1 Topic → 3 Videos + Full Production Package"
+- Add a glowing "POWERED BY GROQ + LLAMA 3.3 70B" badge
+
+LEFT SIDEBAR (Projects):
+- Darker background #0d0d14
+- "New Project" button: full purple gradient with glow on hover
+- Project items: show title + date, hover effect with purple left border
+- Empty state: nice illustration or icon with muted text
+
+MAIN FORM PANEL:
+- Card with glass morphism effect: rgba(255,255,255,0.03) background
+- Purple border glow: 1px solid rgba(168,85,247,0.2)
+- Input fields: dark background, purple focus glow
+- Labels: muted purple-tinted color
+- Reference URL field: with link icon prefix
+
+GENERATE BUTTON:
+- Full gradient: #7c3aed → #6366f1 → #0891b2
+- Shimmer animation on hover
+- Larger with more padding
+- Sparkle icon before text
+- Scale up on hover with purple glow
+
+OUTPUT PANEL:
+- Video tabs (Video 1, 2, 3): pill-shaped, active = purple gradient background
+- Status badge "COMPLETED": green glowing pill
+- Section cards: glass morphism style with subtle borders
+
+SECTION CARDS (TikTok, YouTube, Visual, etc):
+- Each with unique accent color:
+  TikTok: red/pink (#ff0050)
+  YouTube: red (#ff0000)  
+  Visual Prompts: blue (#3b82f6)
+  Thumbnail: orange (#f59e0b)
+  SEO Metadata: green (#10b981)
+  Production Notes: purple (#8b5cf6)
+- Card header: colored left border + icon + title
+- Copy button: ghost style, turns green with checkmark after copy
+- Content: monospace font for scripts, readable line height
+
+SCRIPT FORMATTING:
+- [HOOK], [MAIN CONTENT], [CTA] tags: highlighted with colored background pill
+- [INTRO], [CHAPTER X], [OUTRO] tags: same treatment
+- Each section visually separated
+
+SCROLLBAR:
+- Custom thin purple scrollbar
+
+LOADING STATE:
+- Beautiful progress indicator showing which step is running
+- "Analyzing topic...", "Generating Video 1...", "Saving to database..." etc
+- Purple animated progress bar
+
+Make it look like a $49/month SaaS tool that professional YouTubers would pay for.
