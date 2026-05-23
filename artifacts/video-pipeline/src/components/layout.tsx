@@ -1,18 +1,22 @@
 import { ReactNode } from "react";
 import { Link, useLocation } from "wouter";
 import { useListProjects } from "@workspace/api-client-react";
-import { Loader2, Plus, Film, Video, Trash2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { Separator } from "@/components/ui/separator";
+import { Play, Plus, Settings } from "lucide-react";
 
 export function AppLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="flex h-screen w-full overflow-hidden bg-background text-foreground dark">
+    <div style={{
+      width: '100%', height: '100dvh', display: 'flex',
+      backgroundColor: '#0a0a0f',
+      backgroundImage: 'radial-gradient(ellipse at 50% 0%, rgba(120,40,200,0.13) 0%, transparent 68%)',
+      fontFamily: "'Inter', -apple-system, sans-serif",
+      color: '#e5e7eb',
+      overflow: 'hidden',
+    }}>
       <Sidebar />
-      <main className="flex-1 flex flex-col min-w-0 overflow-hidden relative border-l border-border">
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden', minWidth: 0 }}>
         {children}
-      </main>
+      </div>
     </div>
   );
 }
@@ -22,59 +26,113 @@ function Sidebar() {
   const { data: projects, isLoading } = useListProjects();
 
   return (
-    <div className="w-64 flex-shrink-0 flex flex-col h-full bg-sidebar border-r border-sidebar-border">
-      <div className="h-14 flex items-center px-4 border-b border-sidebar-border justify-between">
-        <Link href="/" className="font-bold flex items-center gap-2 text-sidebar-foreground">
-          <div className="bg-primary text-primary-foreground p-1.5 rounded-md">
-            <Film className="w-4 h-4" />
+    <div style={{
+      width: '240px', flexShrink: 0, display: 'flex', flexDirection: 'column',
+      backgroundColor: '#0d0d14',
+      borderRight: '1px solid rgba(255,255,255,0.06)',
+      zIndex: 10, height: '100%',
+    }}>
+      {/* Logo */}
+      <div style={{ height: '60px', display: 'flex', alignItems: 'center', padding: '0 20px', borderBottom: '1px solid rgba(255,255,255,0.05)', flexShrink: 0 }}>
+        <Link href="/" style={{ textDecoration: 'none' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontWeight: 700, fontSize: '15px', color: '#fff' }}>
+            <div style={{
+              width: '28px', height: '28px', borderRadius: '7px',
+              background: 'linear-gradient(135deg, #a855f7, #7c3aed)',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              boxShadow: '0 0 14px rgba(168,85,247,0.3)',
+              flexShrink: 0,
+            }}>
+              <Play size={13} style={{ color: '#fff', marginLeft: '2px' }} />
+            </div>
+            VidPipeline
           </div>
-          Pipeline
         </Link>
       </div>
 
-      <div className="p-4">
-        <Button asChild className="w-full justify-start font-medium" variant={location === "/" ? "secondary" : "default"}>
-          <Link href="/">
-            <Plus className="w-4 h-4 mr-2" />
-            New Project
-          </Link>
-        </Button>
+      {/* New project button */}
+      <div style={{ padding: '14px 14px 10px', flexShrink: 0 }}>
+        <Link href="/" style={{ textDecoration: 'none' }}>
+          <button
+            className="vp-new-btn"
+            style={{
+              width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center',
+              gap: '7px', padding: '9px 0', borderRadius: '8px', border: 'none', cursor: 'pointer',
+              background: location === '/' ? 'linear-gradient(to right, #6d28d9, #4f46e5)' : 'linear-gradient(to right, #7c3aed, #6366f1)',
+              color: '#fff', fontSize: '13px', fontWeight: 600,
+            }}
+          >
+            <Plus size={15} /> New Project
+          </button>
+        </Link>
       </div>
 
-      <div className="px-4 py-2">
-        <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Projects</h3>
+      {/* Projects label */}
+      <div style={{ padding: '6px 20px 4px', fontSize: '10px', fontWeight: 700, color: '#4b5563', textTransform: 'uppercase', letterSpacing: '0.08em', flexShrink: 0 }}>
+        Projects
       </div>
 
-      <ScrollArea className="flex-1 px-2">
+      {/* Project list */}
+      <div style={{ flex: 1, overflowY: 'auto', padding: '4px 8px' }}>
         {isLoading ? (
-          <div className="flex justify-center p-4">
-            <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />
+          <div style={{ display: 'flex', justifyContent: 'center', padding: '20px' }}>
+            <div style={{ width: '18px', height: '18px', borderRadius: '50%', border: '2px solid rgba(255,255,255,0.1)', borderTopColor: '#7c3aed' }} className="vp-spin" />
           </div>
-        ) : projects?.length === 0 ? (
-          <div className="p-4 text-sm text-muted-foreground text-center">
-            No projects yet.
+        ) : !projects || projects.length === 0 ? (
+          <div style={{ padding: '16px 12px', fontSize: '12px', color: '#4b5563', textAlign: 'center' }}>
+            No projects yet. Create your first one!
           </div>
         ) : (
-          <div className="space-y-1 pb-4">
-            {projects?.map((project) => {
-              const isActive = location === `/projects/${project._id}`;
-              return (
-                <Button
-                  key={project._id}
-                  asChild
-                  variant={isActive ? "secondary" : "ghost"}
-                  className="w-full justify-start font-normal h-9 px-2 text-sm"
+          [...projects].reverse().map((project) => {
+            const isActive = location === `/projects/${project._id}`;
+            const isGenerating = project.status === 'generating';
+            const isFailed = project.status === 'failed';
+            const dotColor = isFailed ? '#ef4444' : isGenerating ? '#f59e0b' : '#10b981';
+            const dotClass = isFailed ? '' : isGenerating ? 'vp-glow-yellow' : 'vp-glow-green';
+            return (
+              <Link key={project._id} href={`/projects/${project._id}`} style={{ textDecoration: 'none' }}>
+                <button
+                  className="vp-sidebar-item"
+                  style={{
+                    width: '100%', textAlign: 'left', display: 'flex', flexDirection: 'column',
+                    padding: '9px 12px', borderRadius: '7px', border: 'none', cursor: 'pointer',
+                    position: 'relative', marginBottom: '2px',
+                    background: isActive ? 'rgba(124,58,237,0.09)' : 'transparent',
+                  }}
                 >
-                  <Link href={`/projects/${project._id}`}>
-                    <Video className="w-4 h-4 mr-2 flex-shrink-0 opacity-70" />
-                    <span className="truncate">{project.topic}</span>
-                  </Link>
-                </Button>
-              );
-            })}
-          </div>
+                  {isActive && (
+                    <div style={{ position: 'absolute', left: 0, top: '6px', bottom: '6px', width: '2px', background: '#7c3aed', borderRadius: '2px' }} />
+                  )}
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '2px' }}>
+                    <span style={{
+                      fontSize: '12.5px', fontWeight: 500, lineHeight: '1.35',
+                      color: isActive ? '#fff' : '#d1d5db',
+                      overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
+                      maxWidth: '170px', display: 'block',
+                    }}>
+                      {project.topic}
+                    </span>
+                    <div className={dotClass} style={{
+                      width: '7px', height: '7px', borderRadius: '50%',
+                      background: dotColor, flexShrink: 0, marginTop: '4px', marginLeft: '6px',
+                    }} />
+                  </div>
+                  <span style={{ fontSize: '11px', color: '#6b7280' }}>
+                    {isGenerating ? 'Generating...' : isFailed ? 'Failed' : new Date(project.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ' · ' + project.contentType}
+                  </span>
+                </button>
+              </Link>
+            );
+          })
         )}
-      </ScrollArea>
+      </div>
+
+      {/* Footer */}
+      <div style={{ padding: '12px 20px', borderTop: '1px solid rgba(255,255,255,0.05)', flexShrink: 0 }}>
+        <button style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#6b7280', fontSize: '13px', fontWeight: 500, background: 'none', border: 'none', cursor: 'pointer' }}>
+          <Settings size={15} /> Settings
+        </button>
+      </div>
     </div>
   );
 }

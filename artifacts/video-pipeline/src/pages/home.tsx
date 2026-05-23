@@ -5,15 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useCreateProject, getListProjectsQueryKey } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Wand2 } from "lucide-react";
-
-import { Button } from "@/components/ui/button";
-import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { useToast } from "@/hooks/use-toast";
+import { Sparkles, Link2 } from "lucide-react";
 
 const projectSchema = z.object({
   topic: z.string().min(3, "Topic must be at least 3 characters").max(200),
@@ -24,20 +16,33 @@ const projectSchema = z.object({
 
 type ProjectFormValues = z.infer<typeof projectSchema>;
 
+const S = {
+  label: { display: 'block', fontSize: '12px', fontWeight: 600, color: '#7a7a9a', marginBottom: '6px' } as React.CSSProperties,
+  input: {
+    width: '100%', height: '40px', padding: '0 12px',
+    background: '#0f0f1a', border: '1px solid rgba(255,255,255,0.08)',
+    borderRadius: '8px', color: '#e5e7eb', fontSize: '13.5px',
+    fontFamily: "'Inter', sans-serif", boxSizing: 'border-box' as const,
+  } as React.CSSProperties,
+  select: {
+    width: '100%', height: '40px', padding: '0 12px',
+    background: '#0f0f1a', border: '1px solid rgba(255,255,255,0.08)',
+    borderRadius: '8px', color: '#e5e7eb', fontSize: '13.5px',
+    fontFamily: "'Inter', sans-serif", boxSizing: 'border-box' as const,
+    cursor: 'pointer', appearance: 'none' as const,
+  } as React.CSSProperties,
+  error: { fontSize: '11px', color: '#f87171', marginTop: '4px' } as React.CSSProperties,
+  hint: { fontSize: '11px', color: '#4b5563', marginTop: '4px' } as React.CSSProperties,
+};
+
 export default function Home() {
   const [, setLocation] = useLocation();
-  const { toast } = useToast();
   const queryClient = useQueryClient();
   const createProject = useCreateProject();
 
-  const form = useForm<ProjectFormValues>({
+  const { register, handleSubmit, formState: { errors }, setValue, watch } = useForm<ProjectFormValues>({
     resolver: zodResolver(projectSchema),
-    defaultValues: {
-      topic: "",
-      targetAudience: "",
-      contentType: "both",
-      referenceVideo: "",
-    },
+    defaultValues: { topic: '', targetAudience: '', contentType: 'both', referenceVideo: '' },
   });
 
   const onSubmit = (data: ProjectFormValues) => {
@@ -51,133 +56,179 @@ export default function Home() {
     }, {
       onSuccess: (res) => {
         queryClient.invalidateQueries({ queryKey: getListProjectsQueryKey() });
-        toast({
-          title: "Project initialized",
-          description: "Starting AI video generation pipeline...",
-        });
         setLocation(`/projects/${res.projectId}`);
       },
-      onError: () => {
-        toast({
-          title: "Failed to create project",
-          description: "An error occurred while creating the project. Please try again.",
-          variant: "destructive",
-        });
-      }
     });
   };
 
+  const isPending = createProject.isPending;
+
   return (
-    <div className="flex-1 overflow-auto bg-background/50 h-full p-6 md:p-12">
-      <div className="max-w-3xl mx-auto space-y-8">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">New Production Run</h1>
-          <p className="text-muted-foreground mt-2">Initialize a new AI-generated video content package.</p>
+    <>
+      {/* Top bar */}
+      <header style={{
+        height: '60px', display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+        padding: '0 32px', borderBottom: '1px solid rgba(255,255,255,0.04)', flexShrink: 0,
+      }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+          <h1 style={{
+            fontSize: '16px', fontWeight: 800, letterSpacing: '-0.3px', margin: 0,
+            background: 'linear-gradient(to right, #a855f7, #06b6d4)',
+            WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent',
+          }}>
+            AI Video Content Pipeline
+          </h1>
+          <div style={{ width: '1px', height: '16px', background: 'rgba(255,255,255,0.1)' }} />
+          <span style={{ fontSize: '13px', color: '#6b7280', fontWeight: 500 }}>
+            1 Topic → 3 Videos + Full Production Package
+          </span>
         </div>
+        <div style={{
+          display: 'flex', alignItems: 'center', gap: '5px',
+          padding: '5px 12px', borderRadius: '100px',
+          border: '1px solid rgba(168,85,247,0.35)',
+          background: 'rgba(168,85,247,0.07)',
+          color: '#c084fc', fontSize: '10px', fontWeight: 700,
+          letterSpacing: '0.07em', textTransform: 'uppercase',
+        }}>
+          <Sparkles size={9} />
+          Powered by Groq + Llama 3.3 70B
+        </div>
+      </header>
 
-        <Card className="border-border/50 bg-card/50 shadow-md">
-          <CardHeader>
-            <CardTitle>Content Parameters</CardTitle>
-            <CardDescription>Provide details to guide the AI script and asset generation.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Form {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-                <FormField
-                  control={form.control}
-                  name="topic"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Topic / Subject</FormLabel>
-                      <FormControl>
-                        <Textarea 
-                          placeholder="e.g. The history of mechanical keyboards and why enthusiasts love them" 
-                          className="resize-none h-20"
-                          {...field} 
-                        />
-                      </FormControl>
-                      <FormDescription>Be specific. This drives the entire production.</FormDescription>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+      {/* Form content */}
+      <div style={{ flex: 1, overflowY: 'auto', padding: '32px' }}>
+        <div style={{ maxWidth: '580px', margin: '0 auto', paddingTop: '16px' }} className="vp-fade-in">
+          <div style={{ marginBottom: '24px', textAlign: 'center' }}>
+            <h2 style={{ fontSize: '26px', fontWeight: 800, color: '#fff', margin: '0 0 8px', letterSpacing: '-0.4px' }}>
+              New Production Run
+            </h2>
+            <p style={{ fontSize: '14px', color: '#6b7280', margin: 0 }}>
+              Enter a topic and we'll generate scripts, b-roll, and metadata for 3 complete videos.
+            </p>
+          </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <FormField
-                    control={form.control}
-                    name="targetAudience"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Target Audience</FormLabel>
-                        <FormControl>
-                          <Input placeholder="e.g. Tech-savvy millennials" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
+          <form onSubmit={handleSubmit(onSubmit)}>
+            <div style={{
+              padding: '28px', borderRadius: '16px',
+              background: 'rgba(255,255,255,0.025)',
+              border: '1px solid rgba(168,85,247,0.16)',
+              backdropFilter: 'blur(12px)',
+              boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.05)',
+            }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '22px' }}>
+                <div style={{ width: '3px', height: '20px', borderRadius: '3px', background: '#a855f7' }} />
+                <h3 style={{ fontSize: '15px', fontWeight: 700, color: '#fff', margin: 0 }}>Content Parameters</h3>
+              </div>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+                {/* Topic */}
+                <div>
+                  <label style={S.label}>Topic / Subject *</label>
+                  <textarea
+                    {...register('topic')}
+                    placeholder="e.g. How to build a morning routine that actually sticks"
+                    className="vp-input"
+                    style={{
+                      ...S.input, height: '76px', padding: '10px 12px',
+                      resize: 'vertical', lineHeight: '1.5',
+                    }}
                   />
-
-                  <FormField
-                    control={form.control}
-                    name="contentType"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Output Format</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value}>
-                          <FormControl>
-                            <SelectTrigger>
-                              <SelectValue placeholder="Select a format" />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            <SelectItem value="both">Both (TikTok & YouTube)</SelectItem>
-                            <SelectItem value="tiktok">TikTok / Shorts Only</SelectItem>
-                            <SelectItem value="youtube">YouTube Long-form Only</SelectItem>
-                          </SelectContent>
-                        </Select>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
+                  {errors.topic && <p style={S.error}>{errors.topic.message}</p>}
+                  <p style={S.hint}>Be specific — this drives scripts, visuals, and metadata.</p>
                 </div>
 
-                <FormField
-                  control={form.control}
-                  name="referenceVideo"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Reference Video URL (Optional)</FormLabel>
-                      <FormControl>
-                        <Input placeholder="https://youtube.com/watch?v=..." {...field} />
-                      </FormControl>
-                      <FormDescription>Provide an existing video URL for style/pacing reference.</FormDescription>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+                {/* Audience + Format */}
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+                  <div>
+                    <label style={S.label}>Target Audience *</label>
+                    <input
+                      {...register('targetAudience')}
+                      type="text"
+                      placeholder="e.g. Busy entrepreneurs"
+                      className="vp-input"
+                      style={S.input}
+                    />
+                    {errors.targetAudience && <p style={S.error}>{errors.targetAudience.message}</p>}
+                  </div>
+                  <div>
+                    <label style={S.label}>Output Format</label>
+                    <div style={{ position: 'relative' }}>
+                      <select
+                        className="vp-input"
+                        style={S.select}
+                        onChange={(e) => setValue('contentType', e.target.value as 'tiktok' | 'youtube' | 'both')}
+                        defaultValue="both"
+                      >
+                        <option value="both">Both (TikTok + YouTube)</option>
+                        <option value="tiktok">TikTok / Reels Only</option>
+                        <option value="youtube">YouTube Only</option>
+                      </select>
+                      <div style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none', color: '#6b7280' }}>
+                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+                      </div>
+                    </div>
+                  </div>
+                </div>
 
-                <Button 
-                  type="submit" 
-                  className="w-full font-bold h-12" 
-                  disabled={createProject.isPending}
+                {/* Reference URL */}
+                <div>
+                  <label style={S.label}>Reference Video URL (Optional)</label>
+                  <div style={{ position: 'relative' }}>
+                    <div style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#4b5563', pointerEvents: 'none' }}>
+                      <Link2 size={15} />
+                    </div>
+                    <input
+                      {...register('referenceVideo')}
+                      type="url"
+                      placeholder="https://youtube.com/watch?v=..."
+                      className="vp-input"
+                      style={{ ...S.input, paddingLeft: '36px' }}
+                    />
+                  </div>
+                  {errors.referenceVideo && <p style={S.error}>{errors.referenceVideo.message}</p>}
+                  <p style={S.hint}>Provide an existing video URL for tone/pacing reference.</p>
+                </div>
+              </div>
+
+              {/* Submit */}
+              <div style={{ marginTop: '24px' }}>
+                <button
+                  type="submit"
+                  disabled={isPending}
+                  className="vp-btn-gen"
+                  style={{
+                    width: '100%',
+                    display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
+                    padding: '14px 0', borderRadius: '10px', border: 'none', cursor: isPending ? 'not-allowed' : 'pointer',
+                    background: 'linear-gradient(to right, #7c3aed, #6366f1, #0891b2)',
+                    color: '#fff', fontSize: '14px', fontWeight: 700,
+                    opacity: isPending ? 0.7 : 1,
+                  }}
                 >
-                  {createProject.isPending ? (
-                    <div className="flex items-center">
-                      <div className="h-4 w-4 rounded-full border-2 border-primary-foreground border-t-transparent animate-spin mr-2" />
+                  {isPending ? (
+                    <>
+                      <div style={{ width: '16px', height: '16px', borderRadius: '50%', border: '2px solid rgba(255,255,255,0.3)', borderTopColor: '#fff' }} className="vp-spin" />
                       Initializing Pipeline...
-                    </div>
+                    </>
                   ) : (
-                    <div className="flex items-center">
-                      <Wand2 className="w-5 h-5 mr-2" />
+                    <>
+                      <Sparkles size={16} />
                       Generate Production Package
-                    </div>
+                    </>
                   )}
-                </Button>
-              </form>
-            </Form>
-          </CardContent>
-        </Card>
+                </button>
+              </div>
+
+              {createProject.isError && (
+                <div style={{ marginTop: '12px', padding: '10px 14px', borderRadius: '8px', background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.2)', color: '#f87171', fontSize: '13px' }}>
+                  Failed to create project. Please try again.
+                </div>
+              )}
+            </div>
+          </form>
+        </div>
       </div>
-    </div>
+    </>
   );
 }
